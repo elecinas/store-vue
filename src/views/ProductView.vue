@@ -3,6 +3,7 @@ import { onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import useProductDetailPage from '../composables/useProductDetailPage';
 import StarRating from '../components/StarRating.vue';
+import RelatedProductCard from '../components/RelatedProductCard.vue';
 import { useCartStore } from '../stores/cart';
 
 const route = useRoute();
@@ -66,20 +67,11 @@ watch(() => route.params.id, (newId) => {
                     <p>Buscando...</p>
                 </div>
                 <div v-else-if="relatedProducts.length > 0" class="related-grid">
-                    <router-link 
-                        v-for="rel in relatedProducts" 
-                        :key="rel.id" 
-                        :to="`/products/${rel.id}`" 
-                        class="related-card"
-                    >
-                        <div class="related-image-wrapper">
-                            <img :src="rel.imageUrl" :alt="rel.name" class="related-image" />
-                        </div>
-                        <div class="related-meta">
-                            <h4 class="related-card-title">{{ rel.name }}</h4>
-                            <span class="related-card-price">{{ rel.price }} €</span>
-                        </div>
-                    </router-link>
+                    <RelatedProductCard
+                        v-for="rel in relatedProducts"
+                        :key="rel.id"
+                        :product="rel"
+                    />
                 </div>
                 <div v-else class="related-empty">
                     <p>No hay más productos de esta categoria.</p>
@@ -244,59 +236,6 @@ watch(() => route.params.id, (newId) => {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
-}
-
-.related-card {
-    background: #fff;
-    border: 1px solid #eef0f2;
-    border-radius: 12px;
-    padding: 0.75rem;
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    transition: transform 0.2s;
-}
-
-.related-card:active {
-    transform: scale(0.97);
-}
-
-.related-image-wrapper {
-    width: 100%;
-    height: 90px;
-    background-color: #fdfdfd;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.related-image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.related-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-}
-
-.related-card-title {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--dark);
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.related-card-price {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #6f42c1;
 }
 
 /* barra compra */

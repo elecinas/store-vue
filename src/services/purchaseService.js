@@ -1,5 +1,7 @@
+import { API_URL, checkUnauthorized } from "./api";
+
 export const fetchOrderDetailsAPI = async (purchaseId, token) => {
-    const response = await fetch(`http://localhost:3000/cart/purchases/${purchaseId}`, {
+    const response = await fetch(`${API_URL}/cart/purchases/${purchaseId}`, {
         method: "GET",
         headers: {
             "Authorization": `Bearer ${token}`,
@@ -7,6 +9,7 @@ export const fetchOrderDetailsAPI = async (purchaseId, token) => {
         }
     });
 
+    checkUnauthorized(response);
     if (!response.ok) {
         throw new Error(`Error al recuperar el pedido: ${response.status}`);
     }
@@ -15,7 +18,7 @@ export const fetchOrderDetailsAPI = async (purchaseId, token) => {
 };
 
 export const fetchUserPurchasesAPI = async (token) => {
-  const response = await fetch("http://localhost:3000/cart/purchases", {
+  const response = await fetch(`${API_URL}/cart/purchases`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -23,6 +26,7 @@ export const fetchUserPurchasesAPI = async (token) => {
     },
   });
 
+  checkUnauthorized(response);
   if (!response.ok) {
     throw new Error("No se ha podido cargar el historial");
   }

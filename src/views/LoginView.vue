@@ -8,6 +8,9 @@ const { username, password, errorMessage, handleSubmit } = useLoginPage();
   <div class="login-view">
     <h1 class="title-section">Inicio de sesión</h1>
     <form @submit.prevent="handleSubmit" class="login-form">
+      <p v-if="$route.query.expired" class="info-msg">
+        Tu sesión ha caducado. Vuelve a iniciar sesión.
+      </p>
       <div class="form-group">
         <label for="username">Usuario:</label>
         <input 
@@ -76,6 +79,16 @@ const { username, password, errorMessage, handleSubmit } = useLoginPage();
 .form-group input:focus {
   outline: none;
   border-color: var(--primary-color);
+}
+
+.info-msg {
+  background: #fff8e6;
+  border: 1px solid #f5d98b;
+  color: var(--grey-dark);
+  font-size: 0.85rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  margin: 0;
 }
 
 .error-msg {

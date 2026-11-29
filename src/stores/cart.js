@@ -1,43 +1,28 @@
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
-import { fetchProductsAPI } from "../services/productService";
+import { ref, computed, watch } from "vue";
+
+const STORAGE_KEY = "cart";
+
+// lee el carrito guardado; si no hay o está corrupto, empieza vacío
+const loadSavedItems = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+};
 
 export const useCartStore = defineStore("cart", () => {
   //estado
-  const items = ref([]); 
-  const allProducts = ref([]);
+  const items = ref(loadSavedItems());
 
-  const fetchGlobalProducts = async () => {
-    try {
-      allProducts.value = await fetchProductsAPI();
-    } catch (error) {
-      console.error('Error cargando el stock global:', error.message);
-    }
-  };
-
-  const validateAndFilterStock = () => {
-    const insufficientItems = [];
-    const validItems = [];
-
-    for (const item of items.value) {
-      const productInCatalog = allProducts.value.find(
-        (p) => String(p.id).trim() === String(item.id).trim() 
-      );
-
-      if (!productInCatalog || item.quantity > productInCatalog.stock) {
-        insufficientItems.push(item.id);
-      } else {
-        validItems.push(item);
-      }
-    }
-
-    if (insufficientItems.length > 0) {
-      items.value = validItems;
-      return { success: false, insufficientItems };
-    }
-
-    return { success: true, insufficientItems: [] };
-  };
+  // cada vez que cambia el carrito (también la cantidad de un producto), se guarda
+  watch(
+    items,
+    (newItems) => localStorage.setItem(STORAGE_KEY, JSON.stringify(newItems)),
+    { deep: true },
+  );
 
   const addProduct = (product) => {
     const existProduct = items.value.find((item) => item.id === product.id);
@@ -51,44 +36,44 @@ export const useCartStore = defineStore("cart", () => {
     }
   };
 
-  const decrementProduct = (product) => {
-    const existProduct = items.value.find((item) => item.id === product);
+  const decrementProduct = (productId) => {
+    const existProduct = items.value.find((item) => item.id === productId);
     if (existProduct) {
       if (existProduct.quantity > 1) {
         existProduct.quantity--;
       } else {
-        removeProduct(product);
+        removeProduct(productId);
       }
     }
   };
 
   //elimina producto del todo
-  const removeProduct = (product) => {
-    items.value = items.value.filter(item => item.id !== product)
-  }
+  const removeProduct = (productId) => {
+    items.value = items.value.filter((item) => item.id !== productId);
+  };
 
   const totalItems = computed(() => {
-    return items.value.reduce((total, item) => total + item.quantity, 0)
-  })
+    return items.value.reduce((total, item) => total + item.quantity, 0);
+  });
 
   const totalPrice = computed(() => {
-    return items.value.reduce((total, item) => total + (item.price * item.quantity), 0)
-  })
+    return items.value.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0,
+    );
+  });
 
   const clearCart = () => {
     items.value = [];
-  }
+  };
 
   return {
     items,
-    allProducts,
-    fetchGlobalProducts,
-    validateAndFilterStock,
     addProduct,
     decrementProduct,
     removeProduct,
     totalItems,
     totalPrice,
-    clearCart
-  }
+    clearCart,
+  };
 });

@@ -1,5 +1,8 @@
 import { ref } from "vue";
-import { getProduct } from "../services/productService";
+import {
+  getProduct,
+  fetchProductsByCategory,
+} from "../services/productService";
 
 export default function useProductDetailPage() {
   const product = ref(null);
@@ -14,27 +17,16 @@ export default function useProductDetailPage() {
     relatedLoading.value = true;
 
     try {
-      const response = await fetch(
-        "http://localhost:3000/products?limit=50&offset=0",
+      const sameCategory = await fetchProductsByCategory(
+        currentProduct.category,
       );
 
-      if (response.ok) {
-        const data = await response.json();
-        const allProducts = data.items || [];
+      // quitamos el producto que estamos viendo
+      const filtered = sameCategory.filter((p) => p.id !== currentProduct.id);
 
-        // filtramos por sin el actual
-        const filtered = allProducts.filter(
-          (p) =>
-            p.category === currentProduct.category &&
-            p.id !== currentProduct.id,
-        );
-
-        // mezclamos resultados
-        const shuffled = filtered.sort(() => Math.random() - 0.5);
-
-        // solo 3
-        relatedProducts.value = shuffled.slice(0, 3);
-      }
+      // mezclamos y nos quedamos con 3
+      const shuffled = filtered.sort(() => Math.random() - 0.5);
+      relatedProducts.value = shuffled.slice(0, 3);
     } catch (error) {
       console.error("Error cargando productos relacionados:", error);
     } finally {
@@ -43,8 +35,19 @@ export default function useProductDetailPage() {
   };
 
   const loadPage = async (id) => {
-    product.value = await getProduct(id);
-    loading.value = false;
+    //reinicia el estado cada vez que se carga un producto
+    loading.value = true;
+    error.value = null;
+    product.value = null;
+
+    try {
+      product.value = await getProduct(id);
+    } catch (e) {
+      error.value = "No se ha podido cargar el producto";
+      console.error(e);
+    } finally {
+      loading.value = false;
+    }
 
     if (product.value) {
       await fetchRelatedProducts(product.value);

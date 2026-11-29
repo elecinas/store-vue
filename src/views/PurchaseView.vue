@@ -1,13 +1,13 @@
 <script setup>
 import { usePurchasePage } from '../composables/usePurchasePage';
 import { formatDate } from '../helpers/date';
+import PurchaseItem from '../components/PurchaseItem.vue';
 
 const { 
     purchaseId, 
     orderDetails, 
     loading, 
-    error,
-    orderTotal
+    error
 } = usePurchasePage();
 </script>
 
@@ -31,23 +31,18 @@ const {
                     <span class="value">{{ formatDate(orderDetails.purchaseDate) }}</span>
                 </p>
             </div>
-            <h2 class="section-subtitle">Products</h2>
+            <h2 class="section-subtitle">Productos</h2>
             <div class="products-list">
-                <div v-for="item in orderDetails.items" :key="item.productId" class="product-card">
-                    <img :src="item.imageUrl" :alt="item.name" class="product-img" /> 
-                    <div class="product-info">
-                        <h3 class="product-name">{{ item.name }}</h3>
-                        <p class="product-price">${{ item.price?.toFixed(2) }}</p>
-                    </div>
-                    <div class="product-quantity">
-                        <span>Quantity: {{ item.quantity }}</span>
-                    </div>
-                </div>
+                <PurchaseItem
+                    v-for="item in orderDetails.items"
+                    :key="item.productId"
+                    :item="item"
+                />
             </div>
             <div class="total-card">
                 <p>
                     <span class="total-label">Total:</span> 
-                    <span class="total-value">${{ orderDetails.totalAmount.toFixed(2) }}</span>
+                    <span class="total-value">{{ orderDetails.totalAmount.toFixed(2) }} €</span>
                 </p>
             </div>
         </div>
@@ -69,7 +64,7 @@ const {
     color: #000;
 }
 
-.info-card, .product-card, .total-card {
+.info-card, .total-card {
     background: #ffffff;
     border-radius: 8px;
     padding: 1rem;
@@ -104,47 +99,6 @@ const {
     display: flex;
     flex-direction: column;
     gap: 0.8rem;
-}
-
-.product-card {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 0; /*  margin-bottom?? usamos gap */
-}
-
-.product-img {
-    width: 55px;
-    height: 55px;
-    object-fit: cover;
-    border-radius: 6px;
-}
-
-.product-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.product-name {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #333;
-    margin: 0 0 0.3rem 0;
-}
-
-.product-price {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #000;
-    margin: 0;
-}
-
-.product-quantity {
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #555;
 }
 
 .total-card {

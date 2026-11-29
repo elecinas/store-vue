@@ -2,6 +2,7 @@ import { ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import { fetchOrderDetailsAPI } from "../services/purchaseService";
+import { validateCartAPI } from "../services/cartService";
 
 export function usePurchasePage() {
   const route = useRoute();
@@ -13,44 +14,29 @@ export function usePurchasePage() {
   const error = ref(null);
 
   onMounted(async () => {
-    loading.value = true;
-    error.value = null;
     try {
-      const data = await fetchOrderDetailsAPI(purchaseId, authStore.token);
+      const order = await fetchOrderDetailsAPI(purchaseId, authStore.token);
 
-      const productsResponse = await fetch("http://localhost:3000/products");
-      const rawProducts = await productsResponse.json();
+      // pide al servidor SOLO los productos de este pedido
+      // (traducimos productId -> id, que es el formato que espera el servicio)
+      const orderProducts = await validateCartAPI(
+        order.items.map((item) => ({ id: item.productId, quantity: item.quantity })),
+        authStore.token,
+      );
 
-      const allProducts = Array.isArray(rawProducts)
-        ? rawProducts
-        : rawProducts.items || [];
-
-      if (!Array.isArray(allProducts)) {
-        throw new Error(
-          "No se ha encontrado lista de productos.",
-        );
-      }
-
-      const enrichedItems = data.items.map((item) => {
-        const productInfo = allProducts.find(
-          (p) => String(p.id).trim() === String(item.productId).trim(),
-        );
-
+      // añade nombre e imagen a cada artículo del pedido
+      order.items = order.items.map((item) => {
+        const info = orderProducts.find((p) => p.id === item.productId);
         return {
           ...item,
-          // Si no existe, ponemos el id
-          name: productInfo
-            ? productInfo.name
-            : `Producto ID: ${item.productId} (Descatalogado)`,
-          // poner imagen generica si no hay imagen
-          imageUrl: productInfo
-            ? productInfo.imageUrl
+          name: info ? info.name : `Producto ${item.productId} (no disponible)`,
+          imageUrl: info
+            ? info.imageUrl
             : "https://placehold.co/55x55/e2e8f0/475569?text=N/A",
         };
       });
 
-      data.items = enrichedItems;
-      orderDetails.value = data;
+      orderDetails.value = order;
     } catch (e) {
       error.value = e.message;
       console.error("Error cargando el pedido:", e);

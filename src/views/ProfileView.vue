@@ -60,13 +60,13 @@ const {
         <div v-else class="orders-list">
           <router-link 
             v-for="order in purchases" 
-            :key="order.purchaseId || order.id" 
-            :to="`/purchases/${order.purchaseId || order.id}`" 
+            :key="order.id" 
+            :to="`/purchases/${order.id}`" 
             class="order-card"
           >
             <div class="order-info">
-              <span class="order-id">Pedido #{{ order.purchaseId || order.id }}</span>
-              <span class="order-items">{{ order.items ? order.items.length : 0 }} articulo(s)</span>
+              <span class="order-id">Pedido #{{ order.id }}</span>
+              <span class="order-items">{{ order.items.length }} artículo(s)</span>
             </div>
             <i class="fas fa-chevron-right chevron-icon"></i>
           </router-link>

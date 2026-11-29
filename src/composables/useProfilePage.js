@@ -22,9 +22,7 @@ export function useProfilePage() {
     if (authStore.token) {
       try {
         const data = await fetchUserPurchasesAPI(authStore.token);
-        purchases.value = Array.isArray(data)
-          ? data
-          : data.purchases || [];
+        purchases.value = data.purchases;
       } catch (error) {
         console.error("Error al cargar pedidos:", error);
       } finally {

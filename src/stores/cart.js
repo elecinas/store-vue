@@ -17,20 +17,20 @@ export const useCartStore = defineStore("cart", () => {
     }
   };
 
-  const decrementProduct = (product) => {
-    const existProduct = items.value.find((item) => item.id === product);
+  const decrementProduct = (productId) => {
+    const existProduct = items.value.find((item) => item.id === productId);
     if (existProduct) {
       if (existProduct.quantity > 1) {
         existProduct.quantity--;
       } else {
-        removeProduct(product);
+        removeProduct(productId);
       }
     }
   };
 
   //elimina producto del todo
-  const removeProduct = (product) => {
-    items.value = items.value.filter((item) => item.id !== product);
+  const removeProduct = (productId) => {
+    items.value = items.value.filter((item) => item.id !== productId);
   };
 
   const totalItems = computed(() => {

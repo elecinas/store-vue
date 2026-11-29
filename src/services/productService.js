@@ -1,14 +1,9 @@
 import { API_URL } from "./api";
 
 export const getProduct = async (id) => {
-  try {
-    const res = await fetch(`${API_URL}/products/${id}`);
-    if (!res.ok) throw new Error("Error en la petición del servidor");
-    const product = await res.json();
-    return product;
-  } catch (e) {
-    throw new Error(`Error: ${e}`);
-  }
+  const response = await fetch(`${API_URL}/products/${id}`);
+  if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+  return response.json();
 };
 
 // una página del listado (para la Home con "Mostrar más")

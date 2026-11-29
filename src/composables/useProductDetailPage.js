@@ -43,8 +43,19 @@ export default function useProductDetailPage() {
   };
 
   const loadPage = async (id) => {
-    product.value = await getProduct(id);
-    loading.value = false;
+    //reinicia el estado cada vez que se carga un producto
+    loading.value = true;
+    error.value = null;
+    product.value = null;
+
+    try {
+      product.value = await getProduct(id);
+    } catch(e) {
+      error.value = "No se ha podido cargar el producto";
+      console.error(e);
+    } finally {
+      loading.value = false;
+    }
 
     if (product.value) {
       await fetchRelatedProducts(product.value);

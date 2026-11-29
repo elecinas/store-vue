@@ -46,7 +46,7 @@ const {
             <div class="total-card">
                 <p>
                     <span class="total-label">Total:</span> 
-                    <span class="total-value">{{ orderDetails.totalAmount.toFixed(2) }}</span>
+                    <span class="total-value">{{ orderDetails.totalAmount.toFixed(2) }} €</span>
                 </p>
             </div>
         </div>

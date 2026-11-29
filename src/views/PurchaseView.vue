@@ -6,8 +6,7 @@ const {
     purchaseId, 
     orderDetails, 
     loading, 
-    error,
-    orderTotal
+    error
 } = usePurchasePage();
 </script>
 
@@ -31,23 +30,23 @@ const {
                     <span class="value">{{ formatDate(orderDetails.purchaseDate) }}</span>
                 </p>
             </div>
-            <h2 class="section-subtitle">Products</h2>
+            <h2 class="section-subtitle">Productos</h2>
             <div class="products-list">
                 <div v-for="item in orderDetails.items" :key="item.productId" class="product-card">
                     <img :src="item.imageUrl" :alt="item.name" class="product-img" /> 
                     <div class="product-info">
                         <h3 class="product-name">{{ item.name }}</h3>
-                        <p class="product-price">${{ item.price?.toFixed(2) }}</p>
+                        <p class="product-price">{{ item.price.toFixed(2) }} €</p>
                     </div>
                     <div class="product-quantity">
-                        <span>Quantity: {{ item.quantity }}</span>
+                        <span>Cantidad: {{ item.quantity }}</span>
                     </div>
                 </div>
             </div>
             <div class="total-card">
                 <p>
                     <span class="total-label">Total:</span> 
-                    <span class="total-value">${{ orderDetails.totalAmount.toFixed(2) }}</span>
+                    <span class="total-value">{{ orderDetails.totalAmount.toFixed(2) }}</span>
                 </p>
             </div>
         </div>

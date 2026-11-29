@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted } from 'vue';
 import { useProducts } from '../composables/useProducts';
-import { getStarClass } from '../helpers/stars';
+import StarRating from '../components/StarRating.vue';
 
 const { 
   products, 
@@ -30,16 +30,7 @@ onMounted(() => {
         <img :src="product.imageUrl" :alt="product.name" class="product-image" /> 
         <h2 class="product-title">{{ product.name }}</h2>
         <span class="product-price">{{ product.price }}€</span>
-        <div class="product-rating">
-          <i 
-            v-for="n in 5" 
-            :key="n" 
-            :class="['star-icon', getStarClass(product.rating, n)]"
-          ></i>
-          <span class="rating-number">
-            ({{ product.rating || 0 }})
-          </span>
-        </div>
+        <StarRating :rating="product.rating" />
       </router-link>
     </div>
     <div v-if="loading" class="spinner">Cargando productos...</div>
@@ -97,21 +88,8 @@ h1 {
     font-weight: bolder;
 }
 
-.product-rating {
-    display: flex;
-    align-items: center;
-    gap: 0.2rem;
+/* separación de las estrellas en la tarjeta (se aplica a la raíz del componente) */
+.star-rating {
     margin-top: 0.2rem;
-}
-
-.star-icon {
-    color: var(--primary-color);
-    font-size: 0.85rem;
-}
-
-.rating-number {
-    font-size: 0.75rem;
-    color: grey;
-    margin-left: 0.3rem;
 }
 </style>

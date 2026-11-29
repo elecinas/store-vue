@@ -2,7 +2,7 @@
 import { onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import useProductDetailPage from '../composables/useProductDetailPage';
-import { getStarClass } from '../helpers/stars';
+import StarRating from '../components/StarRating.vue';
 import { useCartStore } from '../stores/cart';
 
 const route = useRoute();
@@ -51,10 +51,7 @@ watch(() => route.params.id, (newId) => {
             <div class="info-wrapper">
                 <div class="meta-row">
                     <span class="product-brand">{{ product.brand }}</span>
-                    <div class="product-rating">
-                        <i v-for="n in 5" :key="n" :class="getStarClass(product.rating, n)" class="star-icon"></i>
-                        <span class="rating-number">({{ product.rating }})</span>
-                    </div>
+                    <StarRating :rating="product.rating" />
                 </div>
                 <h1 class="product-title">{{ product.name }}</h1>
                 <p class="product-description">{{ product.description }}</p>
@@ -178,6 +175,7 @@ watch(() => route.params.id, (newId) => {
 }
 
 .meta-row {
+    --star-color: #6f42c1; /* estrellas en el morado de acento de esta vista */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -191,24 +189,6 @@ watch(() => route.params.id, (newId) => {
     font-weight: 600;
 }
 
-/* valoraciones */
-.product-rating {
-    display: flex;
-    align-items: center;
-    gap: 0.15rem;
-}
-
-.star-icon {
-    color: #6f42c1;
-    font-size: 0.85rem;
-}
-
-.rating-number {
-    font-size: 0.75rem;
-    color: var(--grey);
-    margin-left: 0.2rem;
-    font-weight: 500;
-}
 
 /* textos */
 .product-title {

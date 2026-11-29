@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { fetchProductsPage } from "../services/productService";
 
 const products = ref([]);
 const limit = ref(10);
@@ -11,12 +12,7 @@ export function useProducts() {
   const fetchProductsFromApi = async () => {
     loading.value = true;
     try {
-      const res = await fetch(
-        `http://localhost:3000/products?limit=${limit.value}&offset=${offset.value}`
-      );
-      if (!res.ok) throw new Error("Error en la petición del servidor");
-      
-      const resJson = await res.json();
+      const resJson = await fetchProductsPage(limit.value, offset.value);
       
       //evita duplicados
       const moreProducts = resJson.items.filter(

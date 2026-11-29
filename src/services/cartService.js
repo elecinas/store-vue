@@ -1,3 +1,5 @@
+import { API_URL } from "./api";
+
 const formatCartItems = (items) =>
   items.map((item) => ({
     productId: item.id,
@@ -6,7 +8,7 @@ const formatCartItems = (items) =>
 
 export const validateCartAPI = async (items, token) => {
   const jsonItems = JSON.stringify(formatCartItems(items));
-  const url = `http://localhost:3000/cart?items=${encodeURIComponent(jsonItems)}`;
+  const url = `${API_URL}/cart?items=${encodeURIComponent(jsonItems)}`;
   const response = await fetch(url, {
     method: "GET",
     headers: {
@@ -23,7 +25,7 @@ export const validateCartAPI = async (items, token) => {
 };
 
 export const purchaseCartAPI = async (items, token) => {
-  const response = await fetch("http://localhost:3000/cart/purchase", {
+  const response = await fetch(`${API_URL}/cart/purchase`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

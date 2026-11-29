@@ -1,5 +1,7 @@
+import { API_URL } from "./api";
+
 export const fetchProductsAPI = async () => {
-  const response = await fetch("http://localhost:3000/products");
+  const response = await fetch(`${API_URL}/products`);
 
   if (!response.ok) {
     throw new Error(`Error HTTP: ${response.status}`);
@@ -11,7 +13,7 @@ export const fetchProductsAPI = async () => {
 
 export const getProduct = async (id) => {
   try {
-    const res = await fetch(`http://localhost:3000/products/${id}`);
+    const res = await fetch(`${API_URL}/products/${id}`);
     if (!res.ok) throw new Error("Error en la petición del servidor");
     const product = await res.json();
     return product;

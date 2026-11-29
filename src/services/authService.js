@@ -33,5 +33,5 @@ export const removeAuthUser = () => localStorage.removeItem("user");
 
 
 export const isValidToken = (token) => {
-  return token && token !== "undefined" && token !== "238";
+  return Boolean(token) && token !== "undefined";
 };

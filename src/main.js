@@ -6,7 +6,6 @@ import App from './App.vue'
 import router from './router/index'
 
 const pinia = createPinia()
-const app = createApp()
 
 createApp(App)
   .use(router)

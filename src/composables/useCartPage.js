@@ -27,8 +27,6 @@ export default function useCartPage() {
         authStore.token,
       );
 
-      console.log("carrito validado", serverData);
-
       // sincroniza con back
       cartStore.items.forEach((currentItem) => {
         const fresh = serverData.find((sp) => sp.id === currentItem.id);

@@ -1,9 +1,28 @@
 import { defineStore } from "pinia";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
+
+const STORAGE_KEY = "cart";
+
+// lee el carrito guardado; si no hay o está corrupto, empieza vacío
+const loadSavedItems = () => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+};
 
 export const useCartStore = defineStore("cart", () => {
   //estado
-  const items = ref([]);
+  const items = ref(loadSavedItems());
+
+  // cada vez que cambia el carrito (también la cantidad de un producto), se guarda
+  watch(
+    items,
+    (newItems) => localStorage.setItem(STORAGE_KEY, JSON.stringify(newItems)),
+    { deep: true },
+  );
 
   const addProduct = (product) => {
     const existProduct = items.value.find((item) => item.id === product.id);

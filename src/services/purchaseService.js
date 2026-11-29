@@ -1,4 +1,4 @@
-import { API_URL } from "./api";
+import { API_URL, checkUnauthorized } from "./api";
 
 export const fetchOrderDetailsAPI = async (purchaseId, token) => {
     const response = await fetch(`${API_URL}/cart/purchases/${purchaseId}`, {
@@ -9,6 +9,7 @@ export const fetchOrderDetailsAPI = async (purchaseId, token) => {
         }
     });
 
+    checkUnauthorized(response);
     if (!response.ok) {
         throw new Error(`Error al recuperar el pedido: ${response.status}`);
     }
@@ -25,6 +26,7 @@ export const fetchUserPurchasesAPI = async (token) => {
     },
   });
 
+  checkUnauthorized(response);
   if (!response.ok) {
     throw new Error("No se ha podido cargar el historial");
   }

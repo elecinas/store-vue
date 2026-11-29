@@ -1,4 +1,4 @@
-import { API_URL } from "./api";
+import { API_URL, checkUnauthorized } from "./api";
 
 const formatCartItems = (items) =>
   items.map((item) => ({
@@ -35,6 +35,7 @@ export const purchaseCartAPI = async (items, token) => {
       items: formatCartItems(items),
     }),
   });
+  checkUnauthorized(response);
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
     throw new Error(errorData.message || `Error ${response.status}`);
